@@ -150,3 +150,46 @@ If you did any of the above, Thanksss! Otherwise thanks.
 Huge thanks to these guys for spending their time helping Linkwarden grow. They rock! ⚡️
 
 <img src="https://contributors-img.web.app/image?repo=linkwarden/linkwarden" alt="Contributors"/>
+
+---
+
+## 📋 Auditoría Técnica y Despliegue Local
+
+### Entorno
+- **Sistema operativo**: Windows 11 Pro
+- **Usuario GitHub**: `martin052415`
+- **Fecha**: 2026-11-30
+
+### Método de despliegue
+**Docker Compose** (Opción A recomendada)
+- `docker compose up -d` con `docker-compose.yml` oficial
+- Servicios: PostgreSQL 16 (Alpine), Meilisearch v1.13.3, Linkwarden (imagen `ghcr.io/linkwarden/linkwarden:latest`)
+- Puertos expuestos: `3000` (Next.js), `5432` (PostgreSQL interno), `7700` (Meilisearch interno)
+
+### Variables de entorno configuradas (`.env`)
+```env
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=clave_secreta_local_martin052415_2026
+POSTGRES_PASSWORD=postgres123
+DATABASE_URL=postgresql://postgres:postgres123@localhost:5432/postgres
+```
+
+> ⚠️ **Seguridad**: `.env` está bloqueado por `.gitignore` (línea 29) y **NO** se sube al repositorio.
+
+### Confirmación de funcionamiento
+| Componente | Estado | Verificación |
+|------------|--------|--------------|
+| **Autenticación (NextAuth)** | ✅ Funcionando | Registro de cuenta local, login, sesión persistente |
+| **Base de datos (PostgreSQL)** | ✅ Funcionando | Persistencia de colecciones y enlaces tras recarga (F5) |
+| **Búsqueda (Meilisearch)** | ⚠️ Parcial | Contenedor reiniciando por versión de BD, no bloquea app principal |
+| **HTTP Server** | ✅ 200 OK | `curl http://localhost:3000` → `HTTP 200` |
+| **API REST** | ✅ 200/201 | DevTools Network → Fetch/XHR: `/api/v1/collections`, `/api/v1/links` respondiendo correctamente |
+| **Consola JS** | ✅ Limpia | Sin errores críticos en rojo |
+
+### Stack técnico verificado
+- **Next.js 15** (Pages Router) + **TypeScript**
+- **Prisma ORM** + **PostgreSQL 16**
+- **Meilisearch** (búsqueda full-text)
+- **Playwright + Monolith (Rust)** (preservación: screenshots, PDFs, HTML single-file)
+- **Yarn 4** workspaces monorepo
+- **Docker Compose** (orquestación)
